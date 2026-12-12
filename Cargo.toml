@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2021"
 rust-version = "1.97"
 description = "Compiles JSON Schemas for Rojo project, meta and model files from vendored Rojo sources"
-repository = "https://github.com/rbx-forge/rojo-schema"
+repository = "https://github.com/rbx-kobo/rojo-schema"
 license = "MPL-2.0"
 publish = false
 
