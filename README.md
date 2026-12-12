@@ -24,7 +24,7 @@ Point a file at its schema:
 
 ```json
 {
-  "$schema": "https://raw.githubusercontent.com/rbx-forge/rojo-schema/main/schema/project.schema.json",
+  "$schema": "https://raw.githubusercontent.com/rbx-kobo/rojo-schema/main/schema/project.schema.json",
   "name": "my-game",
   "tree": { "$className": "DataModel" }
 }
@@ -38,7 +38,7 @@ That URL tracks `main`, so it follows Rojo. To freeze a project on the Rojo
 release it actually runs, swap `main` for the matching tag:
 
 ```
-https://raw.githubusercontent.com/rbx-forge/rojo-schema/rojo-7.7.0/schema/project.schema.json
+https://raw.githubusercontent.com/rbx-kobo/rojo-schema/rojo-7.7.0/schema/project.schema.json
 ```
 
 ### Letting your editor fetch it
@@ -50,7 +50,7 @@ the workspace `.vscode/settings.json` so it travels with the repository:
 
 ```json
 "json.schemaDownload.trustedDomains": {
-  "https://raw.githubusercontent.com/rbx-forge/rojo-schema/": true
+  "https://raw.githubusercontent.com/rbx-kobo/rojo-schema/": true
 }
 ```
 
@@ -70,7 +70,7 @@ no business in the tree, and catch a binding that contradicts its action.
 
 ```json
 {
-  "$schema": "https://raw.githubusercontent.com/rbx-forge/rojo-schema/main/schema/input-action-system.schema.json",
+  "$schema": "https://raw.githubusercontent.com/rbx-kobo/rojo-schema/main/schema/input-action-system.schema.json",
   "ClassName": "InputContext",
   "Children": [
     {
