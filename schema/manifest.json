@@ -13,10 +13,10 @@
     "version": "7.7.1"
   },
   "schemas": {
-    "input-action-system.schema.json": "9bdb63ad14b7a62090d29e8aedc14254a0138cf8379d7bf95d3419f0e08c9d10",
-    "meta.schema.json": "f0e3277e703c99aa3a01af6cd032df28c984689c74e897c0708347dc436ba997",
-    "model.schema.json": "10928d5fe77dd6ebdba38ff7c6b48bbf972a0a414d68e7eac5db2a787eeabd25",
-    "project.schema.json": "3db4dc357084d8a968425522f2ef9e7a06b23ec4e027a6c4104c0f7e817fe3b5"
+    "input-action-system.schema.json": "e427f88e7dad9daee9362dfc89abd43576dc4ad940e86a43d5367d5ecf70e8dd",
+    "meta.schema.json": "4df235d08876df59451224e3b8e3fc7f653a9cd66124cfa9c500bd523015977c",
+    "model.schema.json": "4d40e97c79c64c1c4f61227286f93bfb66d3ce3484774c876f1934fcafcdb9a2",
+    "project.schema.json": "5fe635bbddf57d9933ae5e58d7fea254bb80a6fd3800c2b0d049fcaba9e817e8"
   },
   "sources": [
     {
