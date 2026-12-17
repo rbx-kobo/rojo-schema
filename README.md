@@ -142,9 +142,10 @@ Two jobs keep this moving without anyone watching Rojo:
 
 - **Track Rojo** runs daily. When Rojo publishes a release, it re-vendors the
   sources at that tag, recompiles, runs the full check suite and opens a pull
-  request carrying the grammar diff. If the release broke the compiler, the job
-  fails and no pull request appears, which is the intended outcome: a human
-  looks at what moved upstream.
+  request carrying the grammar diff. A release that leaves the grammar alone
+  merges itself once `check` passes; one that changes it waits for a person. If
+  the release broke the compiler, the job fails and no pull request appears,
+  which is the intended outcome: a human looks at what moved upstream.
 - **Release** runs when `schema/` or `vendor.toml` lands on `main`, and cuts the
   snapshot described above.
 
