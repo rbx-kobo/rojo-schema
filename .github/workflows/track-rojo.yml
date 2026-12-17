@@ -1,8 +1,9 @@
 name: Track Rojo
 
 # Watches for a new Rojo release, re-vendors its sources, recompiles, pushes the
-# result on a branch and opens an issue carrying the grammar diff. A release that
-# breaks the compiler fails this job instead of producing a quietly wrong schema.
+# result on a branch and opens a pull request carrying the grammar diff. A release
+# that breaks the compiler fails this job instead of producing a quietly wrong
+# schema.
 
 on:
   schedule:
@@ -11,6 +12,7 @@ on:
 
 permissions:
   contents: write
+  # The fallback issue, when no app is configured.
   issues: write
 
 env:
@@ -57,7 +59,7 @@ jobs:
 
       # Nothing here starts a new workflow run: work done with GITHUB_TOKEN does
       # not trigger workflows. The checks therefore run in this job, and the
-      # issue states their result.
+      # pull request states their result.
       - name: Verify
         if: steps.upstream.outputs.changed == 'true'
         run: |
@@ -65,26 +67,50 @@ jobs:
           cargo clippy --all-targets --locked -- -D warnings
           cargo test --locked
 
-      # The branch is pushed and an issue announces it, rather than a pull
-      # request being opened directly: the organization does not let Actions
-      # create pull requests, and an issue notifies just as well while leaving
-      # the pull request to a human.
-      - name: Push the branch and open an issue
+      # A pull request needs the app: one opened with GITHUB_TOKEN starts no
+      # workflow, so the required `check` would never report and the pull
+      # request could not merge. With no app configured, the job falls back on
+      # an issue that links the branch.
+      - name: Mint an app token
+        id: app-token
+        if: steps.upstream.outputs.changed == 'true' && vars.BOT_APP_ID != ''
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ vars.BOT_APP_ID }}
+          private-key: ${{ secrets.BOT_PRIVATE_KEY }}
+
+      - name: Push the branch and open a pull request
         if: steps.upstream.outputs.changed == 'true'
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token || secrets.GITHUB_TOKEN }}
+          HAS_APP: ${{ steps.app-token.outputs.token != '' }}
           LATEST: ${{ steps.upstream.outputs.latest }}
         run: |
           set -euo pipefail
           base="$GITHUB_REF_NAME"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # The app signs what it prepares; without it, the Actions bot does.
+          if [ "$HAS_APP" = "true" ]; then
+            git config user.name "rbx-kobo-bot[bot]"
+            git config user.email "363932169+rbx-kobo-bot[bot]@users.noreply.github.com"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          fi
+
+          title="chore: vendor Rojo $LATEST and recompile the schemas"
           git switch -c "track/$LATEST"
           git add vendor vendor.toml schema
-          git commit -m "chore: vendor Rojo $LATEST and recompile the schemas"
+          git commit -m "$title"
           git push --set-upstream origin "track/$LATEST"
 
           diff=$(git diff --stat "origin/$base" -- schema)
+
+          # Every release rewrites the `$comment` naming it, and the manifest
+          # follows with the version and the hashes. Any other line of a schema
+          # that moves is a grammar change.
+          grammar=$(git diff -U0 "origin/$base" -- 'schema/*.schema.json' |
+            grep -E '^[+-]' | grep -vE '^(\+\+\+|---) ' |
+            grep -vE '^[+-]\s*"\$comment": "Compiled from Rojo ' || true)
 
           {
             echo "Rojo published [$LATEST](https://github.com/rojo-rbx/rojo/releases/tag/$LATEST)."
@@ -93,19 +119,35 @@ jobs:
             echo "on \`track/$LATEST\`. Format, lint and tests all passed in [the job that"
             echo "prepared it](https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)."
             echo
-            echo "**Open the pull request:** https://github.com/$GITHUB_REPOSITORY/compare/$base...track/$LATEST?expand=1"
-            echo
             echo "## Grammar diff"
             echo
-            if [ -z "$diff" ]; then
-              echo "None. This release did not change the three file formats."
-            else
-              echo '```'
-              echo "$diff"
-              echo '```'
-            fi
+            echo '```'
+            echo "$diff"
+            echo '```'
             echo
-            echo "Read the schema diff before merging: it is the release's grammar change, in Rojo's own words."
+            if [ -z "$grammar" ]; then
+              echo "None of it is grammar: only the \`\$comment\` naming the release, the"
+              echo "manifest version and the hashes that follow from them moved. This merges"
+              echo "itself once \`check\` passes."
+            else
+              echo "Read the schema diff before merging: it is the release's grammar change,"
+              echo "in Rojo's own words. This one waits for a person."
+            fi
           } > "$RUNNER_TEMP/body.md"
 
-          gh issue create --title "Rojo $LATEST is out" --body-file "$RUNNER_TEMP/body.md"
+          if [ "$HAS_APP" != "true" ]; then
+            echo >> "$RUNNER_TEMP/body.md"
+            echo "**Open the pull request:** https://github.com/$GITHUB_REPOSITORY/compare/$base...track/$LATEST?expand=1" >> "$RUNNER_TEMP/body.md"
+            gh issue create --title "Rojo $LATEST is out" --body-file "$RUNNER_TEMP/body.md"
+            exit 0
+          fi
+
+          url=$(gh pr create --base "$base" --head "track/$LATEST" --title "$title" \
+            --body-file "$RUNNER_TEMP/body.md" --label dependencies)
+          echo "$url"
+          # `main` publishes: consumers read the raw files straight off it, and a
+          # push there cuts a release. Only a release that leaves the grammar
+          # alone goes out without a person reading it.
+          if [ -z "$grammar" ]; then
+            gh pr merge "$url" --auto --rebase
+          fi
