@@ -8,8 +8,8 @@
 # half-refreshed vendor fails instead of silently producing a stale schema.
 
 repository = "https://github.com/rojo-rbx/rojo"
-tag = "v7.8.0"
-version = "7.8.0"
+tag = "v7.7.1"
+version = "7.7.1"
 
 [[files]]
 path = "project.rs"
