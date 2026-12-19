@@ -9,14 +9,14 @@
   },
   "rojo": {
     "repository": "https://github.com/rojo-rbx/rojo",
-    "tag": "v7.8.0",
-    "version": "7.8.0"
+    "tag": "v7.8.1",
+    "version": "7.8.1"
   },
   "schemas": {
     "input-action-system.schema.json": "e427f88e7dad9daee9362dfc89abd43576dc4ad940e86a43d5367d5ecf70e8dd",
-    "meta.schema.json": "2dff2f71df91408f1a997a2265c55b06b9364274e62bb3fa28f73138580da198",
-    "model.schema.json": "c3b042a1b7391537531b082e9205e9a9180e48ff45dcbc4c0ba65123e5f56b64",
-    "project.schema.json": "58a9a96775b246cd9144a4f09b67c873cd929c43a7b3f54e6d779b8f67aa222a"
+    "meta.schema.json": "8448ea928361604afbe8eff0794b381ba8642e008fcdf8f22d775616829c72b0",
+    "model.schema.json": "f67359220cba5ac4ed88192f8d7c98ca03b382020ccc4face715c0cab5c7620d",
+    "project.schema.json": "24ec811520f8491d0796f96919902dcd707182666b1f7a9d05404e91d27de9fb"
   },
   "sources": [
     {
